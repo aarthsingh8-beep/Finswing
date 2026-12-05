@@ -1,0 +1,4 @@
+# Runtime dependencies (pure Python where possible). The Claude API is called with the standard library,
+# so the official anthropic SDK (which needs compiled Rust wheels) is NOT required.
+fastapi>=0.110,<1
+uvicorn>=0.29,<1

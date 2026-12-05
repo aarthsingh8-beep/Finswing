@@ -1,0 +1,5 @@
+# Fallback used by setup.sh on devices where pydantic v2 (needs a compiled Rust extension) cannot be installed.
+# pydantic 1.10 ships a pure-Python wheel. The app code works with either pydantic major version.
+fastapi==0.99.1
+pydantic>=1.10,<2
+uvicorn>=0.22,<1
