@@ -148,6 +148,16 @@ def login(c: Cred):
     return service.login(_d(c))
 
 
+@app.get("/auth/google-config", tags=["auth"], summary="Public Google sign-in client configuration")
+def google_config():
+    return service.google_client_config()
+
+
+@app.post("/auth/google", tags=["auth"], summary="Verify Google Identity Services credential and sign in")
+def google_auth(body: Dict[str, Any]):
+    return service.google_login(body)
+
+
 @app.get("/auth/me", tags=["auth"], summary="Who am I")
 def whoami(authorization: Optional[str] = Header(None)):
     return me(authorization)
