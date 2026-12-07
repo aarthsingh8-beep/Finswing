@@ -64,6 +64,10 @@ def init_db():
         cols = [r["name"] for r in c.execute("PRAGMA table_info(reports)")]
         if "run_id" not in cols:  # migration for databases created by earlier versions
             c.execute("ALTER TABLE reports ADD COLUMN run_id INTEGER")
+        user_cols = [r["name"] for r in c.execute("PRAGMA table_info(users)")]
+        if "google_sub" not in user_cols:
+            c.execute("ALTER TABLE users ADD COLUMN google_sub TEXT")
+        c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)")
 
 
 def audit(uid, action, detail=""):
@@ -136,6 +140,42 @@ def login(email, password):
     audit(u["id"], "login")
     return make_token(u["id"])
 
+
+
+
+def google_login(email, google_sub):
+    """Create or link a user after the caller has verified Google's signed ID token."""
+    email = (email or "").strip().lower()
+    if not EMAIL_RE.match(email) or not google_sub:
+        raise AppError(400, "Google did not provide a verified email and subject.")
+    with db() as c:
+        u = c.execute("SELECT * FROM users WHERE google_sub=?", (google_sub,)).fetchone()
+        if not u:
+            u = c.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+            if u:
+                c.execute("UPDATE users SET google_sub=? WHERE id=? AND (google_sub IS NULL OR google_sub=?)",
+                          (google_sub, u["id"], google_sub))
+            else:
+                first = c.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
+                role = "admin" if first else "analyst"
+                salt = secrets.token_bytes(16)
+                random_pw = secrets.token_urlsafe(48)
+                stored = salt.hex() + ":" + _hash(random_pw, salt)
+                try:
+                    cur = c.execute("INSERT INTO users(email,pw,role,created,google_sub) VALUES(?,?,?,?,?)",
+                                    (email, stored, role, now(), google_sub))
+                    uid = cur.lastrowid
+                except sqlite3.IntegrityError:
+                    u = c.execute("SELECT * FROM users WHERE email=? OR google_sub=?", (email, google_sub)).fetchone()
+                    if not u:
+                        raise AppError(409, "Could not create Google account. Please retry.")
+                    uid = u["id"]
+                if "uid" in locals():
+                    audit(uid, "google_register", role)
+                    return uid
+        uid = u["id"]
+    audit(uid, "google_login")
+    return uid
 
 def _secret():
     s = config.env("FINSWING_SECRET", "")
