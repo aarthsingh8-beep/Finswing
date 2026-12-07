@@ -148,6 +148,7 @@ def google_login(email, google_sub):
     email = (email or "").strip().lower()
     if not EMAIL_RE.match(email) or not google_sub:
         raise AppError(400, "Google did not provide a verified email and subject.")
+    action = "google_login"
     with db() as c:
         u = c.execute("SELECT * FROM users WHERE google_sub=?", (google_sub,)).fetchone()
         if not u:
@@ -155,26 +156,25 @@ def google_login(email, google_sub):
             if u:
                 c.execute("UPDATE users SET google_sub=? WHERE id=? AND (google_sub IS NULL OR google_sub=?)",
                           (google_sub, u["id"], google_sub))
+                uid = u["id"]
             else:
                 first = c.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
                 role = "admin" if first else "analyst"
                 salt = secrets.token_bytes(16)
-                random_pw = secrets.token_urlsafe(48)
-                stored = salt.hex() + ":" + _hash(random_pw, salt)
+                stored = salt.hex() + ":" + _hash(secrets.token_urlsafe(48), salt)
                 try:
                     cur = c.execute("INSERT INTO users(email,pw,role,created,google_sub) VALUES(?,?,?,?,?)",
                                     (email, stored, role, now(), google_sub))
                     uid = cur.lastrowid
+                    action = "google_register"
                 except sqlite3.IntegrityError:
                     u = c.execute("SELECT * FROM users WHERE email=? OR google_sub=?", (email, google_sub)).fetchone()
                     if not u:
                         raise AppError(409, "Could not create Google account. Please retry.")
                     uid = u["id"]
-                if "uid" in locals():
-                    audit(uid, "google_register", role)
-                    return uid
-        uid = u["id"]
-    audit(uid, "google_login")
+        else:
+            uid = u["id"]
+    audit(uid, action, role if action == "google_register" else "")
     return uid
 
 def _secret():
