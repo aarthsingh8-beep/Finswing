@@ -194,7 +194,6 @@ async employees(){
   <textarea id="q_${a.key}" rows="2" placeholder="Ask ${esc(e[0])}…"></textarea>
    <div class="row"><button data-send="${a.key}">Send to ${esc(e[0])}</button><button class="ghost" data-voice="${a.key}">🎙 Voice chat</button></div>
    <div class="row"><button class="ghost" data-clear="${a.key}">Clear history</button><span class="sm mu" id="voice_${a.key}">Voice is private to this agent</span></div><div id="st_${a.key}"></div></div>`}).join("")}</div>`},
-  <div class="row"><button data-send="${a.key}">Send</button><button class="ghost" data-clear="${a.key}">Clear history</button></div><div id="st_${a.key}"></div></div>`}).join("")}</div>`},
 async intelligence(){
   const src=await api("GET","/data-sources");
   return `<h2>Market Intelligence</h2><div class="card"><h3>Live market data</h3><div class="row3"><div><label>Market</label><select id="mm"><option value="crypto">Crypto</option><option value="forex">Forex</option><option value="india">Indian stocks</option></select></div>
@@ -255,6 +254,12 @@ function chatHtml(msgs){if(!msgs.length)return '<span class="sm mu">No messages 
 
 /* ---------- bindings ---------- */
 function msgOk(el,t,ok){el.innerHTML=`<span style="color:var(--${ok?"ok":"bad"})">${esc(t)}</span>`}
+const voiceSessions={};
+function voiceStatus(k,t){const el=$("voice_"+k);if(el)el.textContent=t}
+function stopAgentVoice(k){const s=voiceSessions[k];voiceSessions[k]=false;if(s&&s.recognition)try{s.recognition.stop()}catch(e){};if("speechSynthesis" in window)speechSynthesis.cancel();voiceStatus(k,"Voice chat stopped")}
+function speakAgent(k,t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-IN";u.onend=()=>{if(voiceSessions[k])startAgentRecognition(k)};speechSynthesis.speak(u)}
+async function sendAgentMessage(k,t,voice){const q=$("q_"+k),st=$("st_"+k),b=document.querySelector("[data-send="+JSON.stringify(k)+"]");if(q&&!voice)q.value=t;if(st)st.textContent="Waiting for "+EMP[k][0]+"…";if(b)b.disabled=true;try{const r=await api("POST","/agents/"+k+"/run",{prompt:t,mode:"chat"});const h=await api("GET","/agents/"+k+"/history");const box=$("chat_"+k);if(box){box.innerHTML=chatHtml(h);box.scrollTop=1e9}if(q)q.value="";if(st)st.innerHTML="";if(voice&&r.response)speakAgent(k,r.response)}catch(e){if(st)st.innerHTML=errBox(e);voiceStatus(k,"Voice paused: "+e.message)}finally{if(b)b.disabled=false}}
+function startAgentRecognition(k){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){voiceStatus(k,"Voice input unsupported. Please use Chrome.");voiceSessions[k]=false;return}if(!voiceSessions[k])return;const rec=new SR();rec.lang="en-IN";rec.continuous=false;rec.interimResults=false;voiceSessions[k].recognition=rec;rec.onstart=()=>voiceStatus(k,"Listening — "+EMP[k][0]+" only");rec.onresult=e=>{const t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:"";if(t)sendAgentMessage(k,t,true)};rec.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted")voiceStatus(k,"Microphone error: "+e.error)};rec.onend=()=>{if(voiceSessions[k]&&!(window.speechSynthesis&&speechSynthesis.speaking))setTimeout(()=>startAgentRecognition(k),400)};try{rec.start()}catch(e){voiceStatus(k,"Could not start microphone. Tap Voice chat again.");voiceSessions[k]=false}}
 const bind={
 overview(){const tick=[["crypto","BTCUSDT","1h"],["crypto","ETHUSDT","1h"],["forex","EURUSD","1d"],["india","RELIANCE","1d"]];
   tick.forEach((t,i)=>{api("GET",`/market-data?market=${t[0]}&asset=${t[1]}&timeframe=${t[2]}&limit=30`).then(d=>{const el=$("tk"+i);if(!el)return;const s=d.stats||{};
@@ -264,12 +269,6 @@ employees(){
   document.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>{const k=b.dataset.voice;if(voiceSessions[k]){stopAgentVoice(k);b.textContent="🎙 Voice chat";return}Object.keys(voiceSessions).forEach(x=>{if(voiceSessions[x])stopAgentVoice(x)});voiceSessions[k]={recognition:null};b.textContent="■ End voice chat";voiceStatus(k,"Starting microphone…");startAgentRecognition(k)});
   document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=async()=>{const k=b.dataset.clear;if(!confirm("Clear history for "+EMP[k][0]+"?"))return;try{await api("DELETE","/agents/"+k+"/history");render()}catch(e){$("st_"+k).innerHTML=errBox(e)}});
   document.querySelectorAll(".chat").forEach(c=>c.scrollTop=1e9)},
-const voiceSessions={};
-function voiceStatus(k,t){const el=$("voice_"+k);if(el)el.textContent=t}
-function stopAgentVoice(k){const s=voiceSessions[k];voiceSessions[k]=false;if(s&&s.recognition)try{s.recognition.stop()}catch(e){};if("speechSynthesis" in window)speechSynthesis.cancel();voiceStatus(k,"Voice chat stopped")}
-function speakAgent(k,t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-IN";u.onend=()=>{if(voiceSessions[k])startAgentRecognition(k)};speechSynthesis.speak(u)}
-async function sendAgentMessage(k,t,voice){const q=$("q_"+k),st=$("st_"+k),b=document.querySelector("[data-send="+JSON.stringify(k)+"]");if(q&&!voice)q.value=t;if(st)st.textContent="Waiting for "+EMP[k][0]+"…";if(b)b.disabled=true;try{const r=await api("POST","/agents/"+k+"/run",{prompt:t,mode:"chat"});const h=await api("GET","/agents/"+k+"/history");const box=$("chat_"+k);if(box){box.innerHTML=chatHtml(h);box.scrollTop=1e9}if(q)q.value="";if(st)st.innerHTML="";if(voice&&r.response)speakAgent(k,r.response)}catch(e){if(st)st.innerHTML=errBox(e);voiceStatus(k,"Voice paused: "+e.message)}finally{if(b)b.disabled=false}}
-function startAgentRecognition(k){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){voiceStatus(k,"Voice input unsupported. Please use Chrome.");voiceSessions[k]=false;return}if(!voiceSessions[k])return;const rec=new SR();rec.lang="en-IN";rec.continuous=false;rec.interimResults=false;voiceSessions[k].recognition=rec;rec.onstart=()=>voiceStatus(k,"Listening — "+EMP[k][0]+" only");rec.onresult=e=>{const t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:"";if(t)sendAgentMessage(k,t,true)};rec.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted")voiceStatus(k,"Microphone error: "+e.error)};rec.onend=()=>{if(voiceSessions[k]&&!(window.speechSynthesis&&speechSynthesis.speaking))setTimeout(()=>startAgentRecognition(k),400)};try{rec.start()}catch(e){voiceStatus(k,"Could not start microphone. Tap Voice chat again.");voiceSessions[k]=false}}
 intelligence(){const def={crypto:["BTCUSDT","1h"],forex:["EURUSD","1d"],india:["RELIANCE","1d"]};
   $("mm").onchange=()=>{$("ma").value=def[$("mm").value][0];$("mt").value=def[$("mm").value][1]};
   $("mf").onclick=async()=>{$("mf").disabled=true;$("mo").innerHTML='<p class="sm mu">Fetching…</p>';
