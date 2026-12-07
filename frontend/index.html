@@ -89,12 +89,35 @@ function authScreen(mode,msg){
   <div class="note">${mode==="login"?"Sign in to your desk.":"The first account created on this server becomes the admin."}</div>
   <label>Email</label><input id="em" type="email" autocomplete="username"><label>Password (10+ characters)</label><input id="pw" type="password" autocomplete="${mode==="login"?"current-password":"new-password"}">
   <button id="go">${mode==="login"?"Log in":"Register and log in"}</button><div id="am">${msg?errBox(msg):""}</div>
+  <div style="display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--mu);font-size:.8rem"><span style="height:1px;background:var(--line);flex:1"></span>OR<span style="height:1px;background:var(--line);flex:1"></span></div>
+  <div id="google-area" style="display:flex;justify-content:center;min-height:42px"><span class="sm mu">Loading Google sign-in…</span></div>
   <p class="sm mu"><a href="#" id="sw" style="color:var(--gold)">${mode==="login"?"Need an account? Register":"Have an account? Log in"}</a></p></div>`;
   $("sw").onclick=e=>{e.preventDefault();authScreen(mode==="login"?"register":"login")};
   const go=async()=>{const body={email:$("em").value,password:$("pw").value};$("go").disabled=true;
     try{if(mode==="register")await api("POST","/auth/register",body);const r=await api("POST","/auth/login",body);setToken(r.token);boot()}
     catch(e){$("am").innerHTML=errBox(e);$("go").disabled=false}};
   $("go").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter")go()};
+  window.handleFinswingGoogle=async response=>{
+    const area=$("google-area");area.innerHTML='<span class="sm mu">Connecting your Google account…</span>';
+    try{const r=await api("POST","/auth/google",{id_token:response.credential});setToken(r.token);boot()}
+    catch(e){area.innerHTML='<div class="err">'+esc(e.message||e)+'</div>';loadGoogleButton()}
+  };
+  async function loadGoogleButton(){
+    const area=$("google-area");
+    try{
+      const cfg=await api("GET","/auth/google-config");
+      if(!cfg.client_id){area.innerHTML='<span class="sm mu">Google sign-in setup is pending.</span>';return}
+      const draw=()=>{if(!window.google||!$("google-area"))return;
+        window.google.accounts.id.initialize({client_id:cfg.client_id,callback:window.handleFinswingGoogle});
+        area.innerHTML="";window.google.accounts.id.renderButton(area,{theme:"filled_black",size:"large",shape:"rect",text:"continue_with",width:280});
+      };
+      if(window.google&&window.google.accounts){draw();return}
+      let s=document.getElementById("google-identity-script");
+      if(!s){s=document.createElement("script");s.id="google-identity-script";s.src="https://accounts.google.com/gsi/client";s.async=true;s.defer=true;s.onload=draw;s.onerror=()=>{area.innerHTML='<span class="sm mu">Google sign-in could not load. Try again later.</span>'};document.head.appendChild(s)}
+      else s.addEventListener("load",draw,{once:true});
+    }catch(e){area.innerHTML='<span class="sm mu">Google sign-in setup is pending.</span>'}
+  }
+  loadGoogleButton();
 }
 
 /* ---------- shared renderers ---------- */
