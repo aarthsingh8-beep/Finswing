@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FINSWING — Four Minds. One Trading Desk.</title>
+<style>
+:root{color-scheme:dark;--bg:#121110;--panel:#1b1a18;--line:#2e2c28;--tx:#e9e4d8;--mu:#9a9486;--gold:#c9a24b;--ok:#6fb58a;--bad:#d36b5e;--warn:#d9a441}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0 0 .5rem}
+h1{font-size:1.5rem;color:var(--gold);letter-spacing:.04em}h2{font-size:1.35rem}h3{font-size:1.05rem}
+header{padding:14px 16px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+header p{margin:0;color:var(--mu);font-size:.85rem}
+#who{text-align:right;font-size:.8rem;color:var(--mu)}#who button{width:auto;padding:4px 10px;margin:4px 0 0;background:transparent;color:var(--gold);border:1px solid var(--line)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav a{color:var(--mu);text-decoration:none;white-space:nowrap;padding:7px 12px;border-radius:6px;font-size:.9rem}
+nav a.on{color:var(--bg);background:var(--gold);font-weight:600}
+main{padding:16px;max-width:1000px;margin:0 auto}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mu)}
+.tag.nc{color:var(--warn);border-color:#5a4a22}.tag.ok{color:var(--ok);border-color:#2f5a42}.tag.bad{color:var(--bad);border-color:#5e2e28}
+.mu{color:var(--mu)}.sm{font-size:.85rem}
+label{display:block;font-size:.82rem;color:var(--mu);margin:8px 0 3px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:#111;border:1px solid var(--line);border-radius:6px;padding:8px;width:100%}
+button{background:var(--gold);color:#16130c;border:0;font-weight:600;cursor:pointer;margin-top:10px}
+button.ghost{background:transparent;color:var(--gold);border:1px solid var(--line)}
+button.small{width:auto;padding:4px 10px;margin:0}
+button:disabled{background:#3a372f;color:var(--mu);cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:grid;gap:10px;grid-template-columns:1fr 1fr}.row3{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mu);font-weight:500}
+.verdict{margin-top:12px;padding:12px;border-radius:8px;border:1px solid var(--line)}
+.v-ok{border-color:#2f5a42;background:#15231b}.v-warn{border-color:#5a4a22;background:#231e10}.v-bad{border-color:#5e2e28;background:#241413}
+ul{padding-left:18px;margin:6px 0}li{margin:2px 0}
+.note{border-left:3px solid var(--gold);padding:8px 12px;background:var(--panel);margin-bottom:14px;font-size:.88rem;color:var(--mu)}
+.err{border-left:3px solid var(--bad);padding:8px 12px;background:#241413;margin:10px 0;font-size:.88rem}
+pre{white-space:pre-wrap;word-break:break-word;background:#0e0d0c;border:1px solid var(--line);border-radius:6px;padding:10px;font:.82rem/1.45 ui-monospace,Menlo,Consolas,monospace;margin:6px 0;max-height:420px;overflow:auto}
+details{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--panel)}
+summary{cursor:pointer;padding:10px 12px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+details>div{padding:0 12px 12px}
+.chat{max-height:300px;overflow-y:auto;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.msg{padding:7px 10px;border-radius:8px;font-size:.88rem;white-space:pre-wrap;word-break:break-word}
+.msg.u{background:#26231c;align-self:flex-end;max-width:92%}.msg.a{background:#16201a;border:1px solid #2a3d31;max-width:96%}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:2px 10px;font-size:.88rem;margin:6px 0}.kv b{color:var(--mu);font-weight:500}
+.decision{font-family:Georgia,serif;font-size:1.8rem;margin:0}
+@media(max-width:520px){.row,.row3{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<header><div><h1>FINSWING</h1><p>Four Minds. One Trading Desk.</p></div><div id="who"></div></header>
+<nav id="nav"></nav>
+<main id="view"></main>
+<script>
+"use strict";
+const V=[["overview","Overview"],["employees","AI Employees"],["intelligence","Market Intelligence"],["analysis","Trading Analysis"],["risk","Risk Management"],["reports","Research Reports"],["journal","Trade Journal"],["sources","Data Sources"],["settings","Settings"]];
+const EMP={
+macro:["ATLAS","Macro & Global Analyst","Central-bank policy, inflation, rates, DXY and yields, geopolitics, cross-asset risk-on/off.","Macro regime, score (-5 to +5), catalysts, event risk, scenarios, confidence."],
+fundamental:["NEXUS","Micro & Fundamental Analyst","Company financials, tokenomics, positioning and on-chain data when supplied.","Fundamental regime, score (-5 to +5), key factors, risks, missing inputs."],
+chart:["VECTOR","Chart & Technical Analyst","Structure, BOS/CHOCH, liquidity, support/resistance, volume. Only uses supplied candles or your chart image.","Structure, bias, score, key levels, entry zone, invalidation, targets."],
+risk:["SENTINEL","Risk Manager (veto power)","Limits, position size, leverage, correlation, event and execution risk. Its rejection blocks any trade call.","APPROVED / APPROVED WITH REDUCED RISK / REJECTED, flags, required changes."],
+manager:["DESK MANAGER","AI Desk Manager","Coordinates the four analysts, finds disagreements, routes them to SENTINEL, writes the final report.","Disagreement list, final decision, confidence, data quality."]};
+const TFS=["15m","1h","4h","1d"];
+const $=i=>document.getElementById(i);
+const esc=t=>{const d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML};
+const tag=(txt,cls)=>`<span class="tag ${cls||""}">${esc(txt)}</span>`;
+const num=(v,d)=>v==null||v===""?"n/a":(typeof v==="number"?v.toLocaleString(undefined,{maximumFractionDigits:d==null?6:d}):esc(v));
+let TOKEN=null,USER=null,ROUTE_ARG=null;
+try{TOKEN=localStorage.getItem("fs_token")}catch(e){}
+
+async function api(method,path,body){
+  const h={"Content-Type":"application/json"};if(TOKEN)h.Authorization="Bearer "+TOKEN;
+  let r;try{r=await fetch(path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)})}
+  catch(e){throw new Error("Cannot reach the FINSWING server. Is it running? (./finswing.sh start)")}
+  let d=null;try{d=await r.json()}catch(e){}
+  if(r.status===401&&TOKEN&&path!=="/auth/login"){logout(true);throw new Error("Session expired. Please log in again.")}
+  if(!r.ok)throw new Error((d&&d.error)||("Request failed ("+r.status+")"));
+  return d;
+}
+function setToken(t){TOKEN=t;try{t?localStorage.setItem("fs_token",t):localStorage.removeItem("fs_token")}catch(e){}}
+function logout(silent){setToken(null);USER=null;if(!silent)location.hash="#overview";boot()}
+const errBox=e=>`<div class="err">${esc(e.message||e)}</div>`;
+
+/* ---------- auth screen ---------- */
+function authScreen(mode,msg){
+  $("nav").innerHTML="";$("who").innerHTML="";
+  $("view").innerHTML=`<div class="card" style="max-width:420px;margin:24px auto"><h2>${mode==="login"?"Log in":"Create account"}</h2>
+  <div class="note">${mode==="login"?"Sign in to your desk.":"The first account created on this server becomes the admin."}</div>
+  <label>Email</label><input id="em" type="email" autocomplete="username"><label>Password (10+ characters)</label><input id="pw" type="password" autocomplete="${mode==="login"?"current-password":"new-password"}">
+  <button id="go">${mode==="login"?"Log in":"Register and log in"}</button><div id="am">${msg?errBox(msg):""}</div>
+  <p class="sm mu"><a href="#" id="sw" style="color:var(--gold)">${mode==="login"?"Need an account? Register":"Have an account? Log in"}</a></p></div>`;
+  $("sw").onclick=e=>{e.preventDefault();authScreen(mode==="login"?"register":"login")};
+  const go=async()=>{const body={email:$("em").value,password:$("pw").value};$("go").disabled=true;
+    try{if(mode==="register")await api("POST","/auth/register",body);const r=await api("POST","/auth/login",body);setToken(r.token);boot()}
+    catch(e){$("am").innerHTML=errBox(e);$("go").disabled=false}};
+  $("go").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+
+/* ---------- shared renderers ---------- */
+const list=a=>Array.isArray(a)&&a.length?"<ul>"+a.map(x=>"<li>"+esc(typeof x==="object"?JSON.stringify(x):x)+"</li>").join("")+"</ul>":"<span class=mu>none</span>";
+function kv(o,keys){return '<div class="kv">'+keys.filter(k=>o[k]!==undefined).map(k=>{const v=o[k];
+  const body=Array.isArray(v)?list(v):(v&&typeof v==="object"?"<pre>"+esc(JSON.stringify(v,null,1))+"</pre>":(v===null?"<span class=mu>n/a</span>":esc(v)));
+  return "<b>"+esc(k.replace(/_/g," "))+"</b><div>"+body+"</div>"}).join("")+"</div>"}
+const FIELDS={macro:["bias","macro_regime","macro_score","confidence","key_catalysts","event_risks","scenarios","facts_from_supplied_data","assumptions","missing_data"],
+fundamental:["bias","fundamental_regime","fundamental_score","confidence","positioning_read","key_factors","risks","facts_from_supplied_data","assumptions","missing_data"],
+chart:["bias","market_structure","technical_score","confidence","key_levels","entry_zone","invalidation","stop_logic","targets","reward_risk_estimate","scenarios","facts_from_supplied_data","assumptions","missing_data"],
+risk:["verdict","veto_reason","risk_flags","contradictions_found","required_changes","max_loss","position_size_units","confidence","missing_data"],
+manager_disagreements:["areas_of_agreement","disagreements","questions_for_risk_manager","data_gaps"],
+manager_final:["final_decision","confidence","data_quality","rationale","bullish_scenario","bearish_scenario","key_levels","unresolved_disagreements","risk_summary","open_questions","next_steps"]};
+function agentBlock(key,r,open){
+  const base=key.split("_")[0],e=EMP[base]||[r.agent,r.role],s=r.structured;
+  const label=key==="manager_disagreements"?"DESK MANAGER — disagreement review":key==="manager_final"?"DESK MANAGER — final consolidation":e[0]+" — "+e[1];
+  let body;
+  if(s){body=(s.summary?"<p>"+esc(s.summary)+"</p>":"")+kv(s,FIELDS[key]||Object.keys(s))}
+  else body='<div class="err">This employee did not return valid structured output. Raw reply:</div><pre>'+esc(r.response)+"</pre>";
+  return `<details${open?" open":""}><summary>${esc(label)} ${r.parse_ok===false?tag("unparsed","bad"):""}<span class="sm mu"> · ${esc(r.model||"")}</span></summary><div>${body}
+  <details><summary class="sm mu">Raw model reply</summary><div><pre>${esc(r.response)}</pre></div></details></div></details>`}
+function decisionClass(d){return d==="NO TRADE"?"v-bad":d==="WAIT"?"v-warn":d?"v-ok":"v-warn"}
+function renderRun(run){
+  const md=run.market_data,f=run.final||{};let h="";
+  if(run.status==="incomplete")h+=`<div class="verdict v-bad"><b>Run incomplete</b><div class="sm">${esc(run.final_report)}</div></div>`;
+  else h+=`<div class="verdict ${decisionClass(run.decision)}"><p class="decision">${esc(run.decision)}</p>
+  <div class="sm">Confidence ${num(f.confidence,0)} · Data quality ${esc(run.data_quality)} · ${tag(run.status,run.status==="completed"?"ok":"nc")}</div>
+  ${f.executive_summary?"<p>"+esc(f.executive_summary)+"</p>":""}
+  ${(run.overrides||[]).map(o=>'<div class="sm" style="color:var(--warn)">Guardrail: '+esc(o)+"</div>").join("")}</div>`;
+  h+=`<p class="sm mu">${md?esc(md.source)+" · "+esc(md.symbol)+" "+esc(md.timeframe)+" · fetched "+esc(md.fetched_at)+" · last price "+num(md.last_price):"No market data was available for this run."}</p>`;
+  if(run.risk_check)h+=`<div class="verdict ${run.risk_check.status==="REJECTED"?"v-bad":run.risk_check.status==="APPROVED"?"v-ok":"v-warn"}"><b>Computed risk check: ${esc(run.risk_check.status)}</b>${list(run.risk_check.reasons)}</div>`;
+  const dis=(run.disagreements&&run.disagreements.disagreements)||[];
+  if(run.status!=="incomplete"||dis.length){h+=`<h3 style="margin-top:14px">Disagreements</h3>`+(dis.length?`<div class="scroll"><table><tr><th>Topic</th><th>Severity</th><th>Why it matters</th></tr>${dis.map(x=>`<tr><td>${esc(x.topic)}</td><td>${esc(x.severity)}</td><td>${esc(x.why_it_matters)}</td></tr>`).join("")}</table></div>`:'<p class="sm mu">None identified.</p>')}
+  Object.entries(run.errors||{}).forEach(([k,v])=>{h+=`<div class="err">${esc(k)} failed: ${esc(v)}</div>`});
+  h+=`<h3 style="margin-top:14px">Employee reports</h3>`;
+  ["macro","fundamental","chart","manager_disagreements","risk","manager_final"].forEach(k=>{if(run.agents&&run.agents[k])h+=agentBlock(k,run.agents[k],k==="risk"||k==="manager_final")});
+  h+=`<details><summary>Full text report</summary><div><pre>${esc(run.final_report)}</pre></div></details>`;
+  if(run.claude_calls)h+=`<p class="sm mu">${run.claude_calls} Claude calls · ${num(run.usage_total&&run.usage_total.input_tokens,0)} input / ${num(run.usage_total&&run.usage_total.output_tokens,0)} output tokens · run #${esc(run.id)}</p>`;
+  return h}
+function candleTable(d,n){const cs=d.candles.slice(-n).reverse();return `<div class="scroll"><table><tr><th>Time (UTC)</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr>${cs.map(c=>`<tr><td>${esc(c.t)}</td><td>${num(c.o)}</td><td>${num(c.h)}</td><td>${num(c.l)}</td><td>${num(c.c)}</td><td>${num(c.v,2)}</td></tr>`).join("")}</table></div>`}
+
+/* ---------- views ---------- */
+const R={
+async overview(){
+  const [h,ags,runs]=await Promise.all([api("GET","/health"),api("GET","/agents"),api("GET","/desk/runs")]);
+  const tick=[["BTC","crypto","BTCUSDT"],["ETH","crypto","ETHUSDT"],["EUR/USD","forex","EURUSD"],["RELIANCE","india","RELIANCE"]];
+  return `<h2>Overview</h2><div class="note">Prices below are fetched live from real providers when you open this page. Nothing on this desk is simulated; a card shows an error if its provider cannot be reached.</div>
+  <div class="grid">${tick.map((t,i)=>`<div class="card"><h3>${t[0]}</h3><div id="tk${i}" class="sm mu">Loading…</div></div>`).join("")}
+  <div class="card"><h3>Claude AI</h3>${h.claude_key_configured?tag("key configured","ok"):tag("not connected","nc")}<p class="sm mu">Model: ${esc(h.model)}. ${h.claude_key_configured?"":"Run ./finswing.sh set-key, then restart."}</p></div>
+  <div class="card"><h3>Latest desk runs</h3>${runs.length?"<ul>"+runs.slice(0,5).map(r=>`<li>#${r.id} ${esc(r.asset)} ${esc(r.timeframe)} — <b>${esc(r.decision||r.status)}</b></li>`).join("")+"</ul>":'<p class="sm mu">No runs yet. Use Trading Analysis.</p>'}</div></div>
+  <h3 style="margin-top:18px">Agent activity</h3><div class="grid">${ags.map(a=>`<div class="card"><b>${esc(a.name)}</b><br><span class="sm mu">${a.message_count?"Last active "+esc(a.last_activity)+" UTC · "+a.message_count+" messages":"Idle · no conversation yet"}</span></div>`).join("")}</div>`
+  +`<img alt="" width="1" height="1" style="display:none" id="tkinit">`},
+async employees(){
+  const ags=await api("GET","/agents");const hist={};
+  await Promise.all(ags.map(async a=>{hist[a.key]=await api("GET","/agents/"+a.key+"/history")}));
+  return `<h2>AI Employees</h2><div class="note">Each employee is a separate Claude agent with its own role, prompt and conversation history. Chat here is free-form; structured reports come from Trading Analysis.</div><div class="grid">${ags.map(a=>{const e=EMP[a.key]||[a.name,a.role,"",""];
+  return `<div class="card" id="emp_${a.key}"><h3>${esc(e[0])}</h3><div class="sm mu">${esc(e[1])}</div>
+  <p class="sm"><b>Status:</b> ${a.message_count?"Active, "+a.message_count+" messages":"Idle"}</p><p class="sm">${esc(e[2])}</p><p class="sm mu"><b>Report output:</b> ${esc(e[3])}</p>
+  <div class="chat" id="chat_${a.key}">${chatHtml(hist[a.key])}</div>
+  <textarea id="q_${a.key}" rows="2" placeholder="Ask ${esc(e[0])}…"></textarea>
+  <div class="row"><button data-send="${a.key}">Send</button><button class="ghost" data-clear="${a.key}">Clear history</button></div><div id="st_${a.key}"></div></div>`}).join("")}</div>`},
+async intelligence(){
+  const src=await api("GET","/data-sources");
+  return `<h2>Market Intelligence</h2><div class="card"><h3>Live market data</h3><div class="row3"><div><label>Market</label><select id="mm"><option value="crypto">Crypto</option><option value="forex">Forex</option><option value="india">Indian stocks</option></select></div>
+  <div><label>Asset</label><input id="ma" value="BTCUSDT"></div><div><label>Timeframe</label><select id="mt">${TFS.map(t=>`<option${t==="1h"?" selected":""}>${t}</option>`).join("")}</select></div></div>
+  <button id="mf">Fetch live data</button><div id="mo"></div></div>
+  <h3 style="margin-top:18px">Not integrated yet</h3><div class="grid">${src.filter(s=>!s.integrated).map(s=>`<div class="card"><h3>${esc(s.name)}</h3>${tag("not integrated","nc")}<p class="sm mu">${esc(s.covers)} Variable: <code>${esc(s.variable)}</code></p></div>`).join("")}</div>`},
+async analysis(){
+  const runs=await api("GET","/desk/runs");
+  return `<h2>Trading Analysis</h2><div class="note">Runs ATLAS, NEXUS and VECTOR in parallel on real market data, then the Desk Manager compares them, SENTINEL reviews (and can veto), and the Manager writes the final report. About 6 Claude calls and 1–3 minutes.</div>
+  <div class="card"><div class="row3"><div><label>Market</label><select id="am"><option value="crypto">Crypto</option><option value="forex">Forex</option><option value="india">Indian stocks</option></select></div>
+  <div><label>Asset</label><input id="as" value="BTCUSDT" placeholder="BTCUSDT, EURUSD, RELIANCE"></div>
+  <div><label>Timeframe</label><select id="atf">${TFS.map(t=>`<option${t==="4h"?" selected":""}>${t}</option>`).join("")}</select></div></div>
+  <label>Your observations (optional, treated as unverified)</label><textarea id="an" rows="2" placeholder="e.g. FOMC on Wednesday; funding looks elevated…"></textarea>
+  <details><summary class="sm">Trade plan for SENTINEL's computed risk check (optional)</summary><div><div class="row3"><div><label>Direction</label><select id="td"><option value="">none</option><option>Long</option><option>Short</option></select></div><div><label>Entry</label><input id="te" type="number" step="any"></div><div><label>Stop-loss</label><input id="ts" type="number" step="any"></div></div>
+  <div class="row3"><div><label>Target</label><input id="tt" type="number" step="any"></div><div><label>Leverage (x)</label><input id="tl" type="number" step="any"></div><div><label>Risk % (blank = your limit)</label><input id="tr" type="number" step="any"></div></div></div></details>
+  <label>Chart screenshot (optional, VECTOR only)</label><input type="file" id="aimg" accept="image/png,image/jpeg,image/webp,image/gif">
+  <button id="go">Run desk analysis</button><div id="ast" class="sm mu"></div></div><div id="ao"></div>
+  <h3 style="margin-top:18px">Past runs</h3><div class="card scroll">${runs.length?`<table><tr><th>#</th><th>When (UTC)</th><th>Asset</th><th>Decision</th><th></th></tr>${runs.map(r=>`<tr><td>${r.id}</td><td>${esc(r.created)}</td><td>${esc(r.asset)} ${esc(r.timeframe)}</td><td>${esc(r.decision||r.status)}</td><td><button class="small ghost" data-run="${r.id}">Open</button></td></tr>`).join("")}</table>`:'<span class="sm mu">No runs yet.</span>'}</div>`},
+async risk(){
+  const s=await api("GET","/limits");
+  return `<h2>Risk Management</h2><div class="note">Position sizing and the Sentinel check run on the server with your saved limits (Settings). No AI is involved in these numbers.</div><div class="grid"><div class="card"><h3>Position size and check</h3>
+  <div class="row"><div><label>Account equity (blank = saved)</label><input id="eq" type="number" placeholder="${s.equity}"></div><div><label>Risk per trade % (blank = saved)</label><input id="rp" type="number" step="0.1" placeholder="${s.risk_pct}"></div></div>
+  <div class="row"><div><label>Direction</label><select id="dr"><option>Long</option><option>Short</option></select></div><div><label>Leverage (x)</label><input id="lv" type="number" value="1"></div></div>
+  <div class="row"><div><label>Entry</label><input id="en" type="number" step="any"></div><div><label>Stop-loss</label><input id="sl" type="number" step="any"></div></div>
+  <label>Target</label><input id="tp" type="number" step="any"><button id="calc">Check trade</button><div id="out"></div></div>
+  <div class="card"><h3>Limits in force</h3><ul><li>Account equity: ${s.equity}</li><li>Risk per trade: ${s.risk_pct}%</li><li>Daily loss limit: ${s.daily_pct}%</li><li>Max drawdown: ${s.dd_pct}%</li><li>Minimum reward/risk: ${s.min_rr}</li></ul><p class="sm mu">Daily-loss and drawdown are enforced as per-trade caps; running totals need realised P&amp;L tracking, which the journal does not yet compute.</p></div></div>`},
+async reports(){
+  const rs=await api("GET","/reports");
+  return `<h2>Research Reports</h2>`+(rs.length?`<div class="card scroll"><table><tr><th>#</th><th>When (UTC)</th><th>Asset</th><th>Market</th><th>Decision</th><th></th></tr>${rs.map(r=>`<tr><td>${r.id}</td><td>${esc(r.created)}</td><td>${esc(r.asset)}</td><td>${esc(r.market)}</td><td>${esc(r.decision)}</td><td><button class="small ghost" data-rep="${r.id}">Open</button></td></tr>`).join("")}</table></div><div id="ro"></div>`:`<div class="card"><h3>No reports yet</h3><p class="sm mu">Every completed desk run is saved here automatically.</p></div>`)},
+async journal(){
+  const j=await api("GET","/journal");
+  return `<h2>Trade Journal</h2><div class="card"><div class="row"><div><label>Asset</label><input id="ja"></div><div><label>Side</label><select id="js"><option>Long</option><option>Short</option></select></div></div>
+  <div class="row"><div><label>Entry</label><input id="je" type="number" step="any"></div><div><label>Exit (blank if open)</label><input id="jx" type="number" step="any"></div></div>
+  <label>Notes</label><textarea id="jn" rows="2"></textarea><button id="jadd">Save entry</button><div id="jm"></div></div>
+  <div class="card scroll" style="margin-top:12px">${j.length?`<table><tr><th>Date</th><th>Asset</th><th>Side</th><th>Entry</th><th>Exit</th><th>Notes</th><th></th></tr>${j.map(x=>`<tr><td>${esc(x.created)}</td><td>${esc(x.asset)}</td><td>${esc(x.side)}</td><td>${num(x.entry)}</td><td>${x.exit==null?`<input id="jx_${x.id}" type="number" step="any" placeholder="exit" style="width:90px"> <button class="small" data-jclose="${x.id}">Close</button>`:num(x.exit)}</td><td>${esc(x.notes)}</td><td><button class="small ghost" data-jdel="${x.id}">Delete</button></td></tr>`).join("")}</table>`:'<span class="mu sm">No entries yet. Add your first trade above.</span>'}</div>`},
+async sources(){
+  const s=await api("GET","/data-sources");
+  const cls=t=>t.startsWith("verified")?"ok":t.includes("FAILED")?"bad":"nc";
+  return `<h2>Data Sources</h2><div class="note">Keys live in the server's .env file, never in the browser. A status only turns green after a real request succeeds (use the live check below).</div>
+  <div class="card scroll"><table><tr><th>Data</th><th>Provider</th><th>Variable</th><th>Status</th></tr>${s.map(x=>`<tr><td>${esc(x.covers)}</td><td>${esc(x.name)}</td><td><code>${esc(x.variable||"none needed")}</code></td><td>${tag(x.status,cls(x.status))}${x.detail?`<div class="sm mu">${esc(x.detail)}</div>`:""}</td></tr>`).join("")}</table></div>
+  ${USER.role==="admin"?`<div class="card" style="margin-top:12px"><h3>Live check (admin)</h3><p class="sm mu">Sends one small real request to each provider. Including Claude costs a fraction of a cent.</p><label><input type="checkbox" id="chc" style="width:auto"> Also test Claude</label><button id="chk">Run live check</button><div id="cho"></div></div>`:""}`},
+async settings(){
+  const s=await api("GET","/limits");let admin="";
+  if(USER.role==="admin"){const [us,au]=await Promise.all([api("GET","/users"),api("GET","/audit")]);
+    admin=`<div class="card" style="margin-top:12px"><h3>Users and roles</h3><div class="scroll"><table><tr><th>Email</th><th>Role</th></tr>${us.map(u=>`<tr><td>${esc(u.email)}</td><td><select data-role="${u.id}">${["admin","analyst","viewer"].map(r=>`<option${r===u.role?" selected":""}>${r}</option>`).join("")}</select></td></tr>`).join("")}</table></div><div id="rm" class="sm"></div></div>
+    <div class="card" style="margin-top:12px"><h3>Audit log (latest 200)</h3><div class="scroll"><table><tr><th>When (UTC)</th><th>User</th><th>Action</th><th>Detail</th></tr>${au.map(a=>`<tr><td>${esc(a.created)}</td><td>${esc(a.user_id)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</table></div></div>`}
+  return `<h2>Settings</h2><div class="card"><h3>Sentinel risk limits</h3><div class="row"><div><label>Account equity</label><input id="s1" type="number" value="${s.equity}"></div><div><label>Risk per trade %</label><input id="s2" type="number" step="0.1" value="${s.risk_pct}"></div></div>
+  <div class="row"><div><label>Daily loss limit %</label><input id="s3" type="number" step="0.1" value="${s.daily_pct}"></div><div><label>Max drawdown %</label><input id="s4" type="number" step="0.1" value="${s.dd_pct}"></div></div>
+  <label>Minimum reward/risk</label><input id="s5" type="number" step="0.1" value="${s.min_rr}"><button id="ssv">Save limits</button><div id="sm" class="sm"></div></div>
+  <div class="card" style="margin-top:12px"><h3>Account</h3><p class="sm">${esc(USER.email)} · role <b>${esc(USER.role)}</b></p><button class="ghost" id="lo">Log out</button></div>${admin}`}
+};
+
+/* ---------- chat helpers ---------- */
+function chatHtml(msgs){if(!msgs.length)return '<span class="sm mu">No messages yet.</span>';
+  return msgs.slice(-8).map(m=>{if(m.role==="user"){let t=m.content.split("\n\nSUPPLIED CONTEXT")[0].split("\n\n(Current server time")[0];return `<div class="msg u">${esc(t.length>500?t.slice(0,500)+"…":t)}</div>`}
+    let t=m.content;try{const o=JSON.parse(t);if(o&&typeof o==="object")t=(o.summary||o.executive_summary||"")+"\n["+Object.keys(o).length+" structured fields from a desk/report run]"}catch(e){}
+    return `<div class="msg a">${esc(t)}</div>`}).join("")}
+
+/* ---------- bindings ---------- */
+function msgOk(el,t,ok){el.innerHTML=`<span style="color:var(--${ok?"ok":"bad"})">${esc(t)}</span>`}
+const bind={
+overview(){const tick=[["crypto","BTCUSDT","1h"],["crypto","ETHUSDT","1h"],["forex","EURUSD","1d"],["india","RELIANCE","1d"]];
+  tick.forEach((t,i)=>{api("GET",`/market-data?market=${t[0]}&asset=${t[1]}&timeframe=${t[2]}&limit=30`).then(d=>{const el=$("tk"+i);if(!el)return;const s=d.stats||{};
+    el.innerHTML=`<div style="font-size:1.3rem">${num(d.last_price)}</div><div class="sm mu">${s.change_pct_last_candle!=null?"last candle "+num(s.change_pct_last_candle,2)+"% · ":""}${esc(d.source)}<br>fetched ${esc(d.fetched_at)}</div>`}).catch(e=>{const el=$("tk"+i);if(el)el.innerHTML=`<span class="sm" style="color:var(--bad)">${esc(e.message)}</span>`})})},
+employees(){
+  document.querySelectorAll("[data-send]").forEach(b=>b.onclick=async()=>{const k=b.dataset.send,q=$("q_"+k),text=q.value.trim();if(!text)return;b.disabled=true;$("st_"+k).innerHTML='<span class="sm mu">Waiting for Claude…</span>';
+    try{await api("POST","/agents/"+k+"/run",{prompt:text,mode:"chat"});const h=await api("GET","/agents/"+k+"/history");$("chat_"+k).innerHTML=chatHtml(h);$("chat_"+k).scrollTop=1e9;q.value="";$("st_"+k).innerHTML=""}
+    catch(e){$("st_"+k).innerHTML=errBox(e)}b.disabled=false});
+  document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=async()=>{const k=b.dataset.clear;if(!confirm("Clear "+EMP[k][0]+"'s conversation history?"))return;try{await api("DELETE","/agents/"+k+"/history");render()}catch(e){$("st_"+k).innerHTML=errBox(e)}});
+  document.querySelectorAll(".chat").forEach(c=>c.scrollTop=1e9)},
+intelligence(){const def={crypto:["BTCUSDT","1h"],forex:["EURUSD","1d"],india:["RELIANCE","1d"]};
+  $("mm").onchange=()=>{$("ma").value=def[$("mm").value][0];$("mt").value=def[$("mm").value][1]};
+  $("mf").onclick=async()=>{$("mf").disabled=true;$("mo").innerHTML='<p class="sm mu">Fetching…</p>';
+    try{const d=await api("GET",`/market-data?market=${$("mm").value}&asset=${encodeURIComponent($("ma").value)}&timeframe=${$("mt").value}&limit=60`);const s=d.stats||{};
+      $("mo").innerHTML=`<p><b>${esc(d.symbol)}</b> ${esc(d.timeframe)} · last <b>${num(d.last_price)}</b> · ${esc(d.source)}</p><p class="sm mu">${esc(d.note)} Fetched ${esc(d.fetched_at)}.${d.partial_last_candle?" Newest candle may still be forming.":""}</p>
+      <div class="kv">${["sma20","sma50","atr14","recent20_high","recent20_low","window_high","window_low"].map(k=>`<b>${k}</b><div>${num(s[k])}</div>`).join("")}</div>${candleTable(d,12)}`}
+    catch(e){$("mo").innerHTML=errBox(e)}$("mf").disabled=false}},
+analysis(){const def={crypto:["BTCUSDT","4h"],forex:["EURUSD","1d"],india:["RELIANCE","1d"]};
+  $("am").onchange=()=>{$("as").value=def[$("am").value][0];$("atf").value=def[$("am").value][1]};
+  document.querySelectorAll("[data-run]").forEach(b=>b.onclick=async()=>{try{$("ao").innerHTML=renderRun(await api("GET","/desk/runs/"+b.dataset.run));$("ao").scrollIntoView()}catch(e){$("ao").innerHTML=errBox(e)}});
+  if(ROUTE_ARG&&ROUTE_ARG.run){const id=ROUTE_ARG.run;ROUTE_ARG=null;api("GET","/desk/runs/"+id).then(r=>{$("ao").innerHTML=renderRun(r)}).catch(e=>{$("ao").innerHTML=errBox(e)})}
+  $("go").onclick=async()=>{const body={asset:$("as").value.trim(),market:$("am").value,timeframe:$("atf").value,mode:"report"};
+    if(!body.asset){$("ast").innerHTML=errBox("Enter an asset.");return}
+    const notes=$("an").value.trim();if(notes)body.context={user_notes:notes};
+    if($("td").value){body.trade={direction:$("td").value,entry:$("te").value,stop:$("ts").value,target:$("tt").value,leverage:$("tl").value,risk_pct:$("tr").value}}
+    $("go").disabled=true;const t0=Date.now(),tm=setInterval(()=>{$("ast").textContent="Desk is working… "+Math.round((Date.now()-t0)/1000)+"s (analysts run in parallel, then manager, SENTINEL, final report)"},1000);$("ao").innerHTML="";
+    try{const f=$("aimg").files[0];if(f)body.chart_image=await shrinkImage(f);
+      const run=await api("POST","/desk/run",body);$("ao").innerHTML=renderRun(run);$("ao").scrollIntoView()}
+    catch(e){$("ao").innerHTML=errBox(e)+'<p class="sm mu">If the connection dropped, the server may still have finished: check Past runs after a minute.</p>'}
+    clearInterval(tm);$("ast").textContent="";$("go").disabled=false}},
+risk(){$("calc").onclick=async()=>{const v=id=>$(id).value,b={direction:v("dr"),entry:v("en"),stop:v("sl"),target:v("tp"),leverage:v("lv"),risk_pct:v("rp"),equity:v("eq")};
+  for(const k of ["entry","stop","target","leverage","risk_pct","equity"])if(b[k]==="")delete b[k];
+  try{const r=await api("POST","/risk/check",b);const c=r.status==="APPROVED"?"v-ok":r.status==="REJECTED"?"v-bad":"v-warn";
+    $("out").innerHTML=`<div class="verdict ${c}"><b>${esc(r.status)}</b>${r.risk_amount!=null?`<ul><li>Max loss: ${num(r.risk_amount,2)}</li><li>Position size: ${num(r.position_size_units,4)} units (notional ${num(r.notional,2)})</li><li>Margin at ${num(r.leverage)}x: ${num(r.margin,2)}</li><li>Reward potential: ${r.reward_risk==null?"n/a":num(r.reward_potential,2)+" (R/R "+num(r.reward_risk,2)+")"}</li></ul>`:""}${(r.reasons||[]).map(w=>'<div class="sm">'+esc(w)+"</div>").join("")}</div>`}
+  catch(e){$("out").innerHTML=errBox(e)}}},
+reports(){document.querySelectorAll("[data-rep]").forEach(b=>b.onclick=async()=>{try{const r=await api("GET","/reports/"+b.dataset.rep);
+  $("ro").innerHTML=`<div class="card" style="margin-top:12px"><h3>${esc(r.asset)} — ${esc(r.decision)}</h3><pre>${esc(r.body)}</pre>${r.run_id?`<button class="small" id="orun">Open full run with every employee's report</button>`:""}</div>`;
+  if(r.run_id)$("orun").onclick=()=>{ROUTE_ARG={run:r.run_id};location.hash="#analysis"};$("ro").scrollIntoView()}catch(e){$("ro").innerHTML=errBox(e)}})},
+journal(){$("jadd").onclick=async()=>{const a=$("ja").value.trim();if(!a)return;
+  try{await api("POST","/journal",{asset:a,side:$("js").value,entry:parseFloat($("je").value),exit:$("jx").value===""?null:parseFloat($("jx").value),notes:$("jn").value});render()}catch(e){$("jm").innerHTML=errBox(e)}};
+  document.querySelectorAll("[data-jclose]").forEach(b=>b.onclick=async()=>{const id=b.dataset.jclose,v=$("jx_"+id).value;if(v==="")return;try{await api("PUT","/journal/"+id,{exit:parseFloat(v)});render()}catch(e){$("jm").innerHTML=errBox(e)}});
+  document.querySelectorAll("[data-jdel]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this journal entry?"))return;try{await api("DELETE","/journal/"+b.dataset.jdel);render()}catch(e){$("jm").innerHTML=errBox(e)}})},
+sources(){const b=$("chk");if(b)b.onclick=async()=>{b.disabled=true;$("cho").innerHTML='<p class="sm mu">Checking providers…</p>';try{await api("POST","/data-sources/check",{include_claude:$("chc").checked});render()}catch(e){$("cho").innerHTML=errBox(e);b.disabled=false}}},
+settings(){$("lo").onclick=()=>logout();
+  $("ssv").onclick=async()=>{try{await api("PUT","/limits",{equity:parseFloat($("s1").value),risk_pct:parseFloat($("s2").value),daily_pct:parseFloat($("s3").value),dd_pct:parseFloat($("s4").value),min_rr:parseFloat($("s5").value)});msgOk($("sm"),"Limits saved.",true)}catch(e){msgOk($("sm"),e.message,false)}};
+  document.querySelectorAll("[data-role]").forEach(s=>s.onchange=async()=>{try{await api("PUT","/users/"+s.dataset.role+"/role",{role:s.value});msgOk($("rm"),"Role updated.",true)}catch(e){msgOk($("rm"),e.message,false);render()}})}
+};
+
+/* ---------- image downscale (keeps uploads small on phones) ---------- */
+function shrinkImage(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const m=1568,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res({media_type:"image/jpeg",data:c.toDataURL("image/jpeg",0.85).split(",")[1]})};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Could not read that image."))};img.src=u})}
+
+/* ---------- router ---------- */
+function nav(){let h=(location.hash||"#overview").slice(1);if(!V.some(v=>v[0]===h))h="overview";
+  $("nav").innerHTML=V.map(v=>`<a href="#${v[0]}"${v[0]===h?' class="on"':""}>${v[1]}</a>`).join("");return h}
+let RT=0;
+async function render(){const h=nav(),my=++RT;$("view").innerHTML='<p class="mu">Loading…</p>';
+  try{const html=await R[h]();if(my!==RT)return;$("view").innerHTML=html;if(bind[h])bind[h]()}
+  catch(e){if(my===RT&&TOKEN)$("view").innerHTML=errBox(e)}}
+async function boot(){
+  if(!TOKEN){authScreen("login");return}
+  try{USER=await api("GET","/auth/me")}catch(e){if(TOKEN){$("view").innerHTML=errBox(e)}return}
+  $("who").innerHTML=`${esc(USER.email)}<br>${tag(USER.role)}<br><button id="out2">Log out</button>`;$("out2").onclick=()=>logout();
+  render()}
+window.addEventListener("hashchange",()=>{if(TOKEN&&USER)render()});
+boot();
+</script></body></html>
