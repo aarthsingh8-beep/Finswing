@@ -4,6 +4,9 @@ keeps the logic testable without a web framework. Validation lives here.
 import base64
 import binascii
 import math
+import json
+import urllib.parse
+import urllib.request
 
 from . import agents, claude_client, config, core, desk, market, risk
 
@@ -50,6 +53,31 @@ def register(body):
 
 def login(body):
     return {"token": core.login(body.get("email"), body.get("password"))}
+
+
+
+def google_client_config():
+    return {"client_id": config.env("GOOGLE_CLIENT_ID")}
+
+
+def google_login(body):
+    client_id = config.env("GOOGLE_CLIENT_ID")
+    if not client_id:
+        raise core.AppError(503, "Google sign-in is not configured yet.")
+    credential = _text(body.get("id_token"), "Google credential", 12000)
+    url = "https://oauth2.googleapis.com/tokeninfo?id_token=" + urllib.parse.quote(credential, safe="")
+    try:
+        req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "FINSWING/1.0"})
+        with urllib.request.urlopen(req, timeout=12) as response:
+            claims = json.loads(response.read().decode("utf-8"))
+    except Exception:
+        raise core.AppError(401, "Google sign-in token could not be verified. Please try again.")
+    if claims.get("aud") != client_id or claims.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise core.AppError(401, "Google sign-in token is not valid for this FINSWING app.")
+    if claims.get("email_verified") not in ("true", True) or not claims.get("sub"):
+        raise core.AppError(401, "Use a Google account with a verified email address.")
+    uid = core.google_login(claims.get("email"), claims.get("sub"))
+    return {"token": core.make_token(uid)}
 
 
 def user_from_header(authorization):
