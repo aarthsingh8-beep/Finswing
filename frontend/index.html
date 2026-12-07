@@ -63,6 +63,8 @@ risk:["SENTINEL","Risk Manager (veto power)","Limits, position size, leverage, c
 manager:["DESK MANAGER","AI Desk Manager","Coordinates the four analysts, finds disagreements, routes them to SENTINEL, writes the final report.","Disagreement list, final decision, confidence, data quality."]};
 const TFS=["15m","1h","4h","1d"];
 const $=i=>document.getElementById(i);
+window.addEventListener("error",e=>{const v=$("view");if(v&&!TOKEN)v.innerHTML='<div class="err">The sign-in page hit a browser error. Refresh and try Google sign-in again.</div>';});
+window.addEventListener("unhandledrejection",e=>{const v=$("view");if(v&&TOKEN)v.innerHTML='<div class="err">FINSWING could not finish loading after sign-in: '+esc(e.reason&&e.reason.message||e.reason||"Unknown error")+'</div>';});
 const esc=t=>{const d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML};
 const tag=(txt,cls)=>`<span class="tag ${cls||""}">${esc(txt)}</span>`;
 const num=(v,d)=>v==null||v===""?"n/a":(typeof v==="number"?v.toLocaleString(undefined,{maximumFractionDigits:d==null?6:d}):esc(v));
@@ -98,9 +100,21 @@ function authScreen(mode,msg){
     catch(e){$("am").innerHTML=errBox(e);$("go").disabled=false}};
   $("go").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter")go()};
   window.handleFinswingGoogle=async response=>{
-    const area=$("google-area");area.innerHTML='<span class="sm mu">Connecting your Google account…</span>';
-    try{const r=await api("POST","/auth/google",{id_token:response.credential});setToken(r.token);boot()}
-    catch(e){area.innerHTML='<div class="err">'+esc(e.message||e)+'</div>';loadGoogleButton()}
+    const area=$("google-area");
+    if(!area)return;
+    area.innerHTML='<span class="sm mu">Verifying Google account and opening your FINSWING desk…</span>';
+    try{
+      if(!response||!response.credential)throw new Error("Google did not return a sign-in credential. Please tap Continue with Google again.");
+      const r=await api("POST","/auth/google",{id_token:response.credential});
+      if(!r||!r.token)throw new Error("Google sign-in was accepted but the server did not return a FINSWING session. Please retry.");
+      setToken(r.token);
+      await boot();
+    }catch(e){
+      setToken(null);
+      const current=$("google-area");
+      if(current){current.innerHTML='<div class="err">'+esc(e.message||e)+'</div><button id="google-retry" class="ghost">Try Google sign-in again</button>';const retry=$("google-retry");if(retry)retry.onclick=loadGoogleButton;}
+      else {$("view").innerHTML=errBox(e);}
+    }
   };
   async function loadGoogleButton(){
     const area=$("google-area");
